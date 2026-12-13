@@ -1,0 +1,10 @@
+# Dépendances du module AI/ML (versions non figées : on notera les versions
+# réellement installées dans docs/ après le test Colab).
+mediapipe
+opencv-python-headless
+numpy
+pandas
+scikit-learn
+matplotlib
+joblib
+pytest
