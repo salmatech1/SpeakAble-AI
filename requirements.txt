@@ -8,3 +8,9 @@ scikit-learn
 matplotlib
 joblib
 pytest
+
+# Backend API
+fastapi
+uvicorn
+python-multipart
+Pillow
