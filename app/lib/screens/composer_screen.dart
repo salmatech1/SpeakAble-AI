@@ -5,6 +5,7 @@ import '../services/share_service.dart';
 import '../services/speech_service.dart';
 import '../widgets/accessible_button.dart';
 import '../widgets/simulation_banner.dart';
+import 'reply_screen.dart';
 
 // Screen 3: View/edit message, quick phrases, TTS, Copy, WhatsApp/Share, and AI agent.
 class ComposerScreen extends StatefulWidget {
@@ -230,6 +231,13 @@ class _ComposerScreenState extends State<ComposerScreen> {
       appBar: AppBar(
         title: const Text('Message Composer'),
         actions: [
+          TextButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ReplyScreen()),
+            ),
+            icon: const Icon(Icons.reply),
+            label: const Text('Reply'),
+          ),
           TextButton.icon(
             onPressed: widget.onOpenHistory,
             icon: const Icon(Icons.history_rounded),
@@ -544,6 +552,16 @@ class _ComposerScreenState extends State<ComposerScreen> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 10),
+                  AccessibleButton(
+                    label: 'Reply (show signs)',
+                    icon: Icons.reply,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ReplyScreen(),
+                      ),
+                    ),
                   ),
                 ],
               ),
