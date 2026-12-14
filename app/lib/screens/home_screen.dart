@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../widgets/accessible_button.dart';
+import 'call_screen.dart';
 
 // Screen 1: App title, short explanation, and a single Start button.
 class HomeScreen extends StatelessWidget {
@@ -60,6 +61,16 @@ class HomeScreen extends StatelessWidget {
                     label: 'Start',
                     icon: Icons.play_arrow_rounded,
                     onPressed: onStart,
+                  ),
+                  const SizedBox(height: 12),
+                  AccessibleButton(
+                    label: 'Video call',
+                    icon: Icons.videocam,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const CallScreen(),
+                      ),
+                    ),
                   ),
                 ],
               ),

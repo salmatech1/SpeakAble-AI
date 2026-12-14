@@ -78,7 +78,7 @@ class ApiService {
     }
 
     try {
-      final request = http.MultipartRequest('POST', uri)
+      final request = http.MultipartRequest('POST', uri)..headers['ngrok-skip-browser-warning'] = 'true'
         ..files.add(
           http.MultipartFile.fromBytes(
             photoFieldName,
