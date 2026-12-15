@@ -14,6 +14,15 @@ app = FastAPI()
 rooms: dict[str, list[WebSocket]] = {}
 
 
+async def _send(socket: WebSocket, data: dict) -> bool:
+    """Send JSON. Returns False if the other side is already gone."""
+    try:
+        await socket.send_json(data)
+        return True
+    except (RuntimeError, WebSocketDisconnect):
+        return False
+
+
 @app.websocket("/ws/{room}")
 async def signal(socket: WebSocket, room: str):
     await socket.accept()
@@ -23,17 +32,21 @@ async def signal(socket: WebSocket, room: str):
         return
     peers.append(socket)
     if len(peers) == 2:
-        await peers[0].send_text('{"type": "peer-joined"}')
+        await _send(peers[0], {"type": "peer-joined"})
     try:
         while True:
-            message = await socket.receive_text()
-            for peer in peers:
+            message = await socket.receive_json()
+            for peer in list(peers):
                 if peer is not socket:
-                    await peer.send_text(message)
-    except WebSocketDisconnect:
+                    await _send(peer, message)
+    except (RuntimeError, ValueError, WebSocketDisconnect):
         pass
     finally:
         peers.remove(socket)
+        for peer in list(peers):
+            await _send(peer, {"type": "peer-left"})
+        if not peers and rooms.get(room) is peers:
+            del rooms[room]
 
 
 # Companion mode. One Deaf person and one hearing person per code. Messages are
@@ -42,15 +55,6 @@ async def signal(socket: WebSocket, room: str):
 sessions: dict[str, dict[str, tuple[str, WebSocket]]] = {}
 ROLES = ("deaf", "hearing")
 MAX_TEXT = 500
-
-
-async def _send(socket: WebSocket, data: dict) -> bool:
-    """Send JSON. Returns False if the other side is already gone."""
-    try:
-        await socket.send_json(data)
-        return True
-    except (RuntimeError, WebSocketDisconnect):
-        return False
 
 
 @app.websocket("/companion/{code}")

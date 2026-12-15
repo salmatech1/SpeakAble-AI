@@ -33,6 +33,7 @@ class _CallScreenState extends State<CallScreen> {
   bool _joined = false;
   bool _busy = false;
   bool _deaf = true;
+  bool _peerHere = false;
   final _tts = FlutterTts();
   Future<void> _queue = Future.value();
 
@@ -68,12 +69,14 @@ class _CallScreenState extends State<CallScreen> {
 
   void _useChannel(RTCDataChannel channel) {
     _channel = channel;
-    channel.onMessage = (message) {
-      if (!mounted) return;
-      setState(() => _received = message.text);
-      // The hearing person also hears the message.
-      if (!_deaf) _tts.speak(message.text.toLowerCase());
-    };
+    channel.onMessage = (message) => _receive(message.text);
+  }
+
+  void _receive(String text) {
+    if (!mounted) return;
+    setState(() => _received = text);
+    // The hearing person also hears the message.
+    if (!_deaf) _tts.speak(text.toLowerCase());
   }
 
   Future<void> _join() async {
@@ -84,35 +87,7 @@ class _CallScreenState extends State<CallScreen> {
         'video': {'facingMode': 'user'},
       });
       _local.srcObject = _stream;
-      final pc = await createPeerConnection({
-        'iceServers': [
-          {'urls': 'stun:stun.l.google.com:19302'},
-          // Relay used when the two networks cannot reach each other directly.
-          // Credentials are given at build time, never written in the code.
-          if (const String.fromEnvironment('TURN_USER') != '')
-            {
-              'urls': [
-                'turn:global.relay.metered.ca:80',
-                'turn:global.relay.metered.ca:80?transport=tcp', 'turn:global.relay.metered.ca:443', 'turn:global.relay.metered.ca:443?transport=tcp',
-                'turns:global.relay.metered.ca:443?transport=tcp',
-              ],
-              'username': const String.fromEnvironment('TURN_USER'),
-              'credential': const String.fromEnvironment('TURN_PASS'),
-            },
-        ],
-      });
-      _pc = pc;
-      for (final track in _stream!.getTracks()) {
-        await pc.addTrack(track, _stream!);
-      }
-      pc.onTrack = (event) {
-        if (event.streams.isEmpty || !mounted) return;
-        setState(() => _remote.srcObject = event.streams.first);
-        _say('Connected.');
-      };
-      pc.onIceCandidate =
-          (c) => _signal({'type': 'ice', 'candidate': c.toMap()});
-      pc.onDataChannel = _useChannel;
+      await _createPeer();
 
       _socket = WebSocketChannel.connect(Uri.parse(
           '${AppConfig.signalUrl}/ws/${Uri.encodeComponent(_room.text.trim())}'));
@@ -123,21 +98,73 @@ class _CallScreenState extends State<CallScreen> {
             .then((_) => _onSignal(raw))
             .catchError((Object e) => _say('Connection error: $e')),
         onError: (_) => _say('Connection lost.'),
-        onDone: () => _say('Server closed: room full or server stopped.'),
+        onDone: () {
+          _peerHere = false;
+          _say('Server closed: room full or server stopped.');
+        },
       );
-      pc.onConnectionState =
-          (state) => _say('Connection: ${state.name.split('State').last}');
       _say('Waiting for the other person...');
     } catch (_) {
       _say('Could not start. Check camera, microphone and server.');
     }
   }
 
+  // A new connection is needed each time the other person comes back.
+  Future<void> _createPeer() async {
+    final pc = await createPeerConnection({
+      'iceServers': [
+        {'urls': 'stun:stun.l.google.com:19302'},
+        // Relay used when the two networks cannot reach each other directly.
+        // Credentials are given at build time, never written in the code.
+        if (const String.fromEnvironment('TURN_USER') != '')
+          {
+            'urls': [
+              'turn:global.relay.metered.ca:80',
+              'turn:global.relay.metered.ca:80?transport=tcp', 'turn:global.relay.metered.ca:443', 'turn:global.relay.metered.ca:443?transport=tcp',
+              'turns:global.relay.metered.ca:443?transport=tcp',
+            ],
+            'username': const String.fromEnvironment('TURN_USER'),
+            'credential': const String.fromEnvironment('TURN_PASS'),
+          },
+      ],
+    });
+    _pc = pc;
+    for (final track in _stream!.getTracks()) {
+      await pc.addTrack(track, _stream!);
+    }
+    pc.onTrack = (event) {
+      if (event.streams.isEmpty || !mounted) return;
+      setState(() => _remote.srcObject = event.streams.first);
+      _say('Connected.');
+    };
+    pc.onIceCandidate =
+        (c) => _signal({'type': 'ice', 'candidate': c.toMap()});
+    pc.onDataChannel = _useChannel;
+    pc.onConnectionState = (state) {
+      if (identical(pc, _pc)) {
+        _say('Connection: ${state.name.split('State').last}');
+      }
+    };
+  }
+
   Future<void> _onSignal(dynamic raw) async {
+    if (!mounted) return;
     final data = jsonDecode(raw as String) as Map<String, dynamic>;
     final pc = _pc!;
     switch (data['type']) {
+      case 'text':
+        _receive(data['text'].toString());
+      case 'peer-left':
+        _peerHere = false;
+        _channel = null;
+        _remote.srcObject = null;
+        _pc = null;
+        await pc.close();
+        if (!mounted) return;
+        await _createPeer();
+        _say('The other person left. Waiting...');
       case 'peer-joined':
+        _peerHere = true;
         _say('Other person joined. Connecting...');
         _useChannel(
             await pc.createDataChannel('text', RTCDataChannelInit()));
@@ -145,6 +172,7 @@ class _CallScreenState extends State<CallScreen> {
         await pc.setLocalDescription(offer);
         _signal({'type': 'offer', 'sdp': offer.sdp});
       case 'offer':
+        _peerHere = true;
         _say('Call received. Connecting...');
         await pc.setRemoteDescription(
             RTCSessionDescription(data['sdp'] as String, 'offer'));
@@ -186,11 +214,15 @@ class _CallScreenState extends State<CallScreen> {
   void _send() {
     final text = _draft.text.trim();
     if (text.isEmpty) return;
-    if (_channel?.state != RTCDataChannelState.RTCDataChannelOpen) {
+    if (_channel?.state == RTCDataChannelState.RTCDataChannelOpen) {
+      _channel!.send(RTCDataChannelMessage(text));
+    } else if (_peerHere) {
+      // The direct link failed or is not ready: the server passes the text on.
+      _signal({'type': 'text', 'text': text});
+    } else {
       _say('The other person is not connected yet.');
       return;
     }
-    _channel!.send(RTCDataChannelMessage(text));
     _draft.clear();
   }
 

@@ -85,5 +85,20 @@ class CompanionTest(unittest.TestCase):
             self.assertEqual(deaf.receive_json()["id"], 5)
 
 
+class VideoCallTest(unittest.TestCase):
+    def test_join_relay_leave_and_return(self):
+        client = TestClient(signaling.app)
+        with client.websocket_connect("/ws/demo") as first:
+            for sdp in ("one", "two"):  # the second person leaves, then returns
+                with client.websocket_connect("/ws/demo") as second:
+                    self.assertEqual(first.receive_json(), {"type": "peer-joined"})
+                    first.send_json({"type": "offer", "sdp": sdp})
+                    self.assertEqual(second.receive_json()["sdp"], sdp)
+                    second.send_json({"type": "text", "text": "CAB"})
+                    self.assertEqual(first.receive_json()["text"], "CAB")
+                self.assertEqual(first.receive_json(), {"type": "peer-left"})
+        self.assertEqual(signaling.rooms, {})
+
+
 if __name__ == "__main__":
     unittest.main()

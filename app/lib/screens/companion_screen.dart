@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../config.dart';
+import '../models/sign_prediction.dart';
 import '../services/api_service.dart';
 import '../services/companion_service.dart';
+import '../services/letter_feed.dart';
 import '../services/speech_service.dart';
 import '../widgets/accessible_button.dart';
 import '../widgets/simulation_banner.dart';
@@ -43,6 +45,8 @@ class _CompanionScreenState extends State<CompanionScreen> {
   CameraController? _camera;
   bool _cameraBusy = false;
   bool _recognizing = false;
+  bool _auto = false;
+  bool _autoRunning = false;
   String? _letter;
 
   @override
@@ -112,6 +116,7 @@ class _CompanionScreenState extends State<CompanionScreen> {
     setState(() {
       _joined = false;
       _listening = false;
+      _auto = false;
       _letter = null;
       _notice = null;
     });
@@ -158,11 +163,55 @@ class _CompanionScreenState extends State<CompanionScreen> {
   Future<void> _cameraOff() async {
     final old = _camera;
     if (old == null) return;
-    setState(() => _camera = null);
+    setState(() {
+      _camera = null;
+      _auto = false;
+    });
     await old.dispose();
   }
 
-  // One photo is sent to the recognition API only when the button is pressed.
+  Future<SignPrediction> _predict() async {
+    final camera = _camera;
+    final bytes = camera == null
+        ? Uint8List.fromList([0]) // Simulation without a camera.
+        : await (await camera.takePicture()).readAsBytes();
+    return widget.apiService.predictSign(bytes);
+  }
+
+  // Automatic mode: photos are sent one after the other until it is turned off.
+  Future<void> _setAuto(bool on) async {
+    setState(() {
+      _auto = on;
+      _letter = null;
+      _notice = null;
+    });
+    if (!on || _autoRunning) return;
+    _autoRunning = true;
+    final feed = LetterFeed();
+    bool active() =>
+        mounted && _auto && _camera != null && !widget.apiService.useSimulation;
+    try {
+      while (active()) {
+        final result = await _predict();
+        if (!active()) break;
+        final letter = feed.next(result);
+        if (letter != null) _setDraft(_draft.text + letter);
+        _say(result.isModelConfirmed
+            ? 'Seen: ${result.sign}'
+            : (result.isNoHand ? 'Show your hand.' : 'Hold the sign still...'));
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+      }
+    } on ApiException catch (e) {
+      if (active()) _say('Automatic letters stopped. ${e.message}');
+    } catch (_) {
+      if (active()) _say('Automatic letters stopped. The photo failed.');
+    } finally {
+      _autoRunning = false;
+      if (mounted) setState(() => _auto = false);
+    }
+  }
+
+  // One photo is sent to the recognition API when the button is pressed.
   Future<void> _capture() async {
     setState(() {
       _recognizing = true;
@@ -170,11 +219,7 @@ class _CompanionScreenState extends State<CompanionScreen> {
       _notice = null;
     });
     try {
-      final camera = _camera;
-      final bytes = camera == null
-          ? Uint8List.fromList([0]) // Simulation without a camera.
-          : await (await camera.takePicture()).readAsBytes();
-      final result = await widget.apiService.predictSign(bytes);
+      final result = await _predict();
       if (result.isModelConfirmed) {
         _letter = result.sign;
         _say(result.isSimulation
@@ -406,7 +451,7 @@ class _CompanionScreenState extends State<CompanionScreen> {
           child: AccessibleButton(
             label: canSimulate ? 'Simulate sign' : 'Capture sign',
             icon: Icons.camera_alt,
-            onPressed: _recognizing || _cameraBusy ||
+            onPressed: _recognizing || _auto || _cameraBusy ||
                     (camera == null && !canSimulate)
                 ? null
                 : _capture,
@@ -414,6 +459,15 @@ class _CompanionScreenState extends State<CompanionScreen> {
         ),
       ]),
       const SizedBox(height: 10),
+      if (camera != null && !widget.apiService.useSimulation)
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Automatic letters'),
+          subtitle: const Text('Photos go to the recognition API while this is '
+              'on. Double letter: lower your hand, then sign again.'),
+          value: _auto,
+          onChanged: _recognizing ? null : _setAuto,
+        ),
       if (_recognizing) const LinearProgressIndicator(),
       Wrap(spacing: 10, runSpacing: 10, children: [
         if (_letter != null)
