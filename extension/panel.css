@@ -1,0 +1,21 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 16px; font: 16px/1.4 system-ui, sans-serif; color: #111827; background: #f8fafc; }
+h1 { margin: 0 0 12px; font-size: 22px; color: #0b3d91; }
+label { display: block; margin: 10px 0; font-weight: 600; }
+.row { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+input:not([type=checkbox]), textarea { display: block; width: 100%; margin-top: 4px; padding: 10px; font: inherit; font-weight: 400; border: 1px solid #6b7280; border-radius: 8px; background: #fff; }
+#code { font-size: 24px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; }
+button { display: block; width: 100%; min-height: 48px; margin: 10px 0; font: inherit; font-weight: 700; color: #fff; background: #0b3d91; border: 2px solid #0b3d91; border-radius: 10px; cursor: pointer; }
+button.second { color: #0b3d91; background: #fff; }
+button.link { width: auto; min-height: 0; margin: 0; padding: 4px 0; color: #0b3d91; background: none; border: 0; text-decoration: underline; }
+:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+details { margin-top: 16px; }
+#status { padding: 10px 12px; font-weight: 700; background: #fef3c7; border-radius: 10px; }
+#status.ok { background: #dcfce7; }
+#last { margin: 14px 0; font-size: 30px; line-height: 1.2; font-weight: 800; overflow-wrap: anywhere; }
+#messages { margin: 16px 0; padding: 0; list-style: none; }
+#messages li { margin: 8px 0; padding: 8px 12px; background: #fff; border: 1px solid #d1d5db; border-radius: 10px; overflow-wrap: anywhere; }
+#messages li.mine { background: #e0e7ff; }
+#messages small { display: block; color: #4b5563; }
+#error { color: #991b1b; font-weight: 600; }

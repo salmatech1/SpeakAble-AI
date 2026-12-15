@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'models/session_message.dart';
+import 'screens/companion_screen.dart';
 import 'screens/composer_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/home_screen.dart';
@@ -123,6 +124,17 @@ class _SpeakAbleAppState extends State<SpeakAbleApp> {
     );
   }
 
+  void _openCompanion() {
+    _navKey.currentState?.push(
+      MaterialPageRoute(
+        builder: (_) => CompanionScreen(
+          apiService: _apiService,
+          speechService: _speechService,
+        ),
+      ),
+    );
+  }
+
   void _openComposer() {
     _navKey.currentState?.push(_composerRoute());
   }
@@ -167,7 +179,10 @@ class _SpeakAbleAppState extends State<SpeakAbleApp> {
           brightness: Brightness.light,
         ),
       ),
-      home: HomeScreen(onStart: _openRecognition),
+      home: HomeScreen(
+        onStart: _openRecognition,
+        onCompanion: _openCompanion,
+      ),
     );
   }
 }

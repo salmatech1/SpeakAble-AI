@@ -6,8 +6,13 @@ import 'call_screen.dart';
 // Screen 1: App title, short explanation, and a single Start button.
 class HomeScreen extends StatelessWidget {
   final VoidCallback onStart;
+  final VoidCallback onCompanion;
 
-  const HomeScreen({super.key, required this.onStart});
+  const HomeScreen({
+    super.key,
+    required this.onStart,
+    required this.onCompanion,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +21,7 @@ class HomeScreen extends StatelessWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 460),
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -61,6 +66,12 @@ class HomeScreen extends StatelessWidget {
                     label: 'Start',
                     icon: Icons.play_arrow_rounded,
                     onPressed: onStart,
+                  ),
+                  const SizedBox(height: 12),
+                  AccessibleButton(
+                    label: 'Companion mode (Google Meet)',
+                    icon: Icons.forum_rounded,
+                    onPressed: onCompanion,
                   ),
                   const SizedBox(height: 12),
                   AccessibleButton(

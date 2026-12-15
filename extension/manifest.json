@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "SpeakAble AI Companion",
+  "version": "1.0.0",
+  "description": "Text side panel for a Deaf and a hearing person, next to Google Meet.",
+  "minimum_chrome_version": "116",
+  "permissions": ["sidePanel", "storage"],
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "panel.html" },
+  "action": { "default_title": "Open SpeakAble AI" },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

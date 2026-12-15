@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../config.dart';
 import '../models/sign_prediction.dart';
 
 // User-friendly error thrown by ApiService.
@@ -29,11 +30,6 @@ class AgentSuggestion {
 
 // Centralizes all backend API calls (configurable URL + SIMULATION fallback).
 class ApiService {
-  static const String defaultBaseUrl = String.fromEnvironment(
-    'API_URL',
-    defaultValue: 'http://127.0.0.1:8000',
-  );
-
   // Field name for the photo upload (confirm exact name with teammate).
   static const String photoFieldName = 'file';
 
@@ -46,7 +42,7 @@ class ApiService {
     String? baseUrl,
     this.useSimulation = true,
     http.Client? client,
-  })  : baseUrl = _normalizeUrl(baseUrl ?? defaultBaseUrl),
+  })  : baseUrl = _normalizeUrl(baseUrl ?? AppConfig.apiUrl),
         _client = client ?? http.Client();
 
   static String _normalizeUrl(String url) {
@@ -59,6 +55,7 @@ class ApiService {
 
   void updateConfig({required String newBaseUrl, required bool simulation}) {
     baseUrl = _normalizeUrl(newBaseUrl);
+    AppConfig.apiUrl = baseUrl; // Also used by the video call.
     useSimulation = simulation;
   }
 
@@ -142,7 +139,10 @@ class ApiService {
       final response = await _client
           .post(
             uri,
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              'ngrok-skip-browser-warning': 'true',
+            },
             body: jsonEncode({'text': cleaned}),
           )
           .timeout(const Duration(seconds: 15));

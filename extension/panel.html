@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>SpeakAble AI</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <h1>SpeakAble AI</h1>
+
+  <form id="join">
+    <p>Both people enter the same session code.</p>
+    <label>Session code
+      <input id="code" maxlength="12" autocomplete="off" spellcheck="false" required>
+    </label>
+    <button type="button" id="new" class="link">New code</button>
+    <button type="button" class="role" data-role="hearing">I am hearing</button>
+    <button type="button" class="role second" data-role="deaf">I am Deaf</button>
+    <details>
+      <summary>Connection settings</summary>
+      <label>Communication server
+        <input id="server" spellcheck="false">
+      </label>
+    </details>
+  </form>
+
+  <main id="session" hidden>
+    <div id="status" role="status"></div>
+    <p id="last" aria-live="polite"></p>
+    <label id="readRow" class="row"><input type="checkbox" id="read" checked> Read received messages aloud</label>
+    <p id="hint" hidden>To sign letters with the camera, use Companion mode in the SpeakAble AI app instead of this panel.</p>
+    <form id="compose">
+      <label>My message
+        <textarea id="text" rows="3" maxlength="500"></textarea>
+      </label>
+      <button>Send</button>
+    </form>
+    <ul id="messages"></ul>
+    <button type="button" id="leave" class="second">Leave session</button>
+  </main>
+
+  <p id="error" role="alert"></p>
+  <script src="panel.js"></script>
+</body>
+</html>

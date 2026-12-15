@@ -6,15 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
+import '../config.dart';
 import '../services/api_service.dart';
-
-// With "flutter run" (port 8081) the call server is on port 8000. Otherwise the
-// call server also serves the app, so both share the same address.
-final _signalUrl = !Uri.base.hasAuthority || Uri.base.port == 8081
-    ? 'ws://127.0.0.1:8000'
-    : '${Uri.base.scheme == 'https' ? 'wss' : 'ws'}://${Uri.base.authority}';
-const _aiUrl = String.fromEnvironment('API_URL',
-    defaultValue: 'https://reprimand-same-domestic.ngrok-free.dev');
 
 class CallScreen extends StatefulWidget {
   const CallScreen({super.key});
@@ -29,7 +22,7 @@ class _CallScreenState extends State<CallScreen> {
   final _room = TextEditingController(text: 'demo');
   final _draft = TextEditingController();
   final _speech = SpeechToText();
-  final _api = ApiService(baseUrl: _aiUrl, useSimulation: false);
+  final _api = ApiService(useSimulation: false);
   RTCPeerConnection? _pc;
   RTCDataChannel? _channel;
   MediaStream? _stream;
@@ -122,7 +115,7 @@ class _CallScreenState extends State<CallScreen> {
       pc.onDataChannel = _useChannel;
 
       _socket = WebSocketChannel.connect(Uri.parse(
-          '$_signalUrl/ws/${Uri.encodeComponent(_room.text.trim())}'));
+          '${AppConfig.signalUrl}/ws/${Uri.encodeComponent(_room.text.trim())}'));
       await _socket!.ready;
       // Handle messages one at a time: the offer must be applied before ICE.
       _socket!.stream.listen(
