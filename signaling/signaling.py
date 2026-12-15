@@ -1,5 +1,8 @@
 """Connects the two people of a room. Video goes directly between them."""
+from pathlib import Path
+
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
 rooms: dict[str, list[WebSocket]] = {}
@@ -25,3 +28,9 @@ async def signal(socket: WebSocket, room: str):
         pass
     finally:
         peers.remove(socket)
+
+
+# Also serves the built web app ("flutter build web").
+web = Path(__file__).parent.parent / "app" / "build" / "web"
+if web.exists():
+    app.mount("/", StaticFiles(directory=web, html=True))

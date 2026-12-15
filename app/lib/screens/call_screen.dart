@@ -8,8 +8,11 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../services/api_service.dart';
 
-const _signalUrl = String.fromEnvironment('SIGNAL_URL',
-    defaultValue: 'ws://127.0.0.1:8000');
+// With "flutter run" (port 8081) the call server is on port 8000. Otherwise the
+// call server also serves the app, so both share the same address.
+final _signalUrl = !Uri.base.hasAuthority || Uri.base.port == 8081
+    ? 'ws://127.0.0.1:8000'
+    : '${Uri.base.scheme == 'https' ? 'wss' : 'ws'}://${Uri.base.authority}';
 const _aiUrl = String.fromEnvironment('API_URL',
     defaultValue: 'https://reprimand-same-domestic.ngrok-free.dev');
 
@@ -90,7 +93,19 @@ class _CallScreenState extends State<CallScreen> {
       _local.srcObject = _stream;
       final pc = await createPeerConnection({
         'iceServers': [
-          {'urls': 'stun:stun.l.google.com:19302'}
+          {'urls': 'stun:stun.l.google.com:19302'},
+          // Relay used when the two networks cannot reach each other directly.
+          // Credentials are given at build time, never written in the code.
+          if (const String.fromEnvironment('TURN_USER') != '')
+            {
+              'urls': [
+                'turn:global.relay.metered.ca:80',
+                'turn:global.relay.metered.ca:80?transport=tcp', 'turn:global.relay.metered.ca:443', 'turn:global.relay.metered.ca:443?transport=tcp',
+                'turns:global.relay.metered.ca:443?transport=tcp',
+              ],
+              'username': const String.fromEnvironment('TURN_USER'),
+              'credential': const String.fromEnvironment('TURN_PASS'),
+            },
         ],
       });
       _pc = pc;
