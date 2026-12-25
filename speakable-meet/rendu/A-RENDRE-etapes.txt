@@ -1,0 +1,40 @@
+SPEAKABLE AI - CE QU'IL FAUT RENDRE (GenHacks / Devpost)
+
+Devpost demande 5 choses :
+1. La page du projet : nom, ce qu'il fait, comment il a été fait, outils. -> DEVPOST-texte-a-copier.md (déjà écrit, en anglais)
+2. Une vidéo de 3 minutes maximum sur YouTube, intégration autorisée. -> VIDEO-DEMO-script.md (le texte à dire et quoi montrer)
+3. Le lien du code (GitHub public). -> étapes ci-dessous
+4. Le track. -> Healthcare & Environmental (accessibilité des personnes sourdes)
+5. Tous les membres de l'équipe ajoutés sur Devpost. -> ajouter Salma
+
+ETAPE A - Mettre le projet sur GitHub (PowerShell)
+Copie chaque ligne une par une.
+
+cd C:\Users\DELL\Downloads
+Expand-Archive -Path C:\Users\DELL\Downloads\SpeakAble-Meet-v3.2.zip -DestinationPath C:\Users\DELL\Downloads\SpeakAble-v3 -Force
+cd C:\Users\DELL\Downloads\SpeakAble-git
+git checkout -b final-v3
+Copy-Item -Path C:\Users\DELL\Downloads\SpeakAble-v3\speakable-meet -Destination C:\Users\DELL\Downloads\SpeakAble-git -Recurse -Force
+git add speakable-meet
+git status
+
+Vérifie que git status ne montre que des fichiers dans speakable-meet/ (aucun fichier .env, aucun mot de passe). Puis :
+
+git commit -m "SpeakAble AI v3.2: Chrome extension for Google Meet (ASL letters, captions, 3D hands)"
+git push -u origin final-v3
+
+Lien à mettre sur Devpost :
+https://github.com/salmatech1/SpeakAble-AI/tree/final-v3/speakable-meet
+
+Le dépôt doit être PUBLIC : sur GitHub, ouvre le dépôt. S'il est écrit « Private » à côté du nom, Salma (propriétaire) doit aller dans Settings > General > Danger Zone > Change visibility > Public.
+
+ETAPE B - La vidéo
+1. Installe l'extension (rendu/SpeakAble-extension-3.2.zip) et fais un test avec Salma.
+2. Enregistre l'écran (Windows + Alt + R) en suivant VIDEO-DEMO-script.md.
+3. YouTube > Créer > Importer une vidéo > visibilité « Non répertoriée » ou « Publique ».
+
+ETAPE C - Devpost
+1. Sur la page GenHacks : « Join hackathon » si ce n'est pas fait, puis « Create project ».
+2. Copie les textes de DEVPOST-texte-a-copier.md dans les champs.
+3. Ajoute le lien YouTube, le lien GitHub, le track, et invite Salma (Team members).
+4. Clique sur « Submit ». Une sauvegarde en brouillon ne compte pas.

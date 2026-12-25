@@ -1,0 +1,5 @@
+# Large files downloaded or produced on each computer
+serveur/model/
+serveur/modeles/*.task
+__pycache__/
+*.pyc

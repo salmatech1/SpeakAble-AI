@@ -1,51 +1,24 @@
 # SpeakAble AI
 
-**An AI-powered assistive communication application.**
+**ASL in Google Meet, both ways.** A Chrome extension that lets a Deaf person take part in a normal Google Meet call. Only the Deaf person installs it; the other participants change nothing.
 
-SpeakAble AI aide les personnes qui ne peuvent pas communiquer oralement : la caméra
-reconnaît un **vocabulaire limité de signes ASL statiques**, les convertit en texte,
-puis en parole (Text-to-Speech), avec une aide facultative à la formulation via Gemini.
+- **Deaf person → participants:** ASL letters fingerspelled in front of the webcam are recognized (24 letters, A to Y except J and Z) and written at the bottom of the person's own Meet video.
+- **Participants → Deaf person:** Google Meet's live captions are shown in large letters and fingerspelled by two realistic 3D hands.
 
-> V1 : signes isolés uniquement (pas une traduction complète de la langue des signes).
+Everything runs in the browser: no server, no account, no API key. Letter recognition works offline.
 
-## Équipe
-| Personne | Responsabilité | Branche |
-|---|---|---|
-| Salma | Module AI / Machine Learning | `asl-module` |
-| Safae | Application (interface, TTS, historique, Gemini) | `mobile-frontend` |
+## ➜ The final project is in [`speakable-meet/`](speakable-meet/)
 
-## Architecture du module AI
-Image → MediaPipe Hand Landmarker → 21 landmarks (63 valeurs) → normalisation →
-classifieur scikit-learn → confiance → seuil → signe reconnu ou « incertain ».
+- Try it: download [`speakable-meet/rendu/SpeakAble-extension-3.2.zip`](speakable-meet/rendu/SpeakAble-extension-3.2.zip), extract it, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the `SpeakAble-extension` folder. Then open Google Meet and turn on your camera.
+- How it works, model, tests and limits: [`speakable-meet/README.md`](speakable-meet/README.md)
 
-## Structure
-```
-asl_module/   code Python du module AI (config, landmarks, predict, train, evaluate)
-app/          application (partie de Safae)
-notebooks/    notebooks Colab (légers : la logique reste dans asl_module/)
-data/         données de landmarks (les images brutes ne sont pas versionnées)
-models/       modèles entraînés
-tests/        tests unitaires (pytest)
-docs/         documentation technique
-```
+## Team
 
-## État d'avancement
-- [x] Structure du dépôt
-- [ ] Phase 2 : environnement Colab + MediaPipe
-- [ ] Phase 3 : détection et normalisation des landmarks
-- [ ] Phase 4 : données
-- [ ] Phase 5 : entraînement (KNN, Random Forest, SVM)
-- [ ] Phase 6 : prédiction
-- [ ] Phase 7 : évaluation
-- [ ] Phase 8 : intégration
+| Person | Role |
+| --- | --- |
+| Salma Ezzahy | AI: letter recognition model (MediaPipe hand landmarks + StandardScaler + SVM), dataset, training, evaluation |
+| Safae | Google Meet integration: Chrome extension, message in the video, captions, 3D hands, tests |
 
-Aucun résultat n'est annoncé tant qu'il n'a pas été mesuré.
+## Earlier versions (kept in this repository)
 
-## Tests
-```
-pip install -r requirements.txt
-python -m pytest
-```
-
-## Licences
-À compléter : licence du dataset utilisé, licence de MediaPipe, licence du projet.
+The folders at the top level are the first versions of the project: the Python AI module and API (`asl_module/`, `main.py`, `models/`, `tests/`), a Flutter mobile app (`app/`) and a WebRTC signaling server (`signaling/`). Branches `asl-module`, `mobile-frontend` and `companion-mode` keep their history. The final version replaces the mobile app and the online API with a single Chrome extension, so that nothing else has to be installed.
