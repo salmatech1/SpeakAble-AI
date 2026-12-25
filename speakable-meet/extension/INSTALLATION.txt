@@ -1,0 +1,30 @@
+SpeakAble AI for Google Meet - installation (version 3.2)
+
+Only the Deaf person installs SpeakAble. The other participants use Google Meet normally.
+Nothing else is needed: no Python, no server.
+
+INSTALL (Google Chrome)
+1. Extract the zip file. You get a folder named SpeakAble-extension.
+2. In Chrome, type chrome://extensions in the address bar.
+3. Turn on "Developer mode" (top right).
+4. Click "Load unpacked" and choose the SpeakAble-extension folder.
+
+USE
+1. Open https://meet.google.com, start or join a meeting, turn on your camera.
+   The SpeakAble panel appears on the right.
+2. My signs -> participants: click "Start signing". Sign one ASL letter at a time
+   (24 letters: A to Y, except J and Z, which move)
+   in front of the camera and hold it still. The letters build your message,
+   written at the bottom of your video: the participants see it.
+   "Space", "Delete" and "Clear" edit the message.
+3. Participants -> me: click "Start listening". SpeakAble turns on the Meet
+   captions (CC). When a participant speaks English, the sentence is shown in
+   large letters and the 3D hands sign it.
+
+QUICK TEST WITH TWO PEOPLE
+- Person 1 (with SpeakAble) starts the meeting; person 2 joins from another computer or phone.
+- Person 1 signs the letter B (flat hand, thumb across the palm): person 2 sees "B" in person 1's video.
+- Person 2 says "Hello": person 1 sees "Hello" and the hands spell H-E-L-L-O.
+
+If the captions stay off, click "CC" at the bottom of Meet. The captions language must be English
+(Meet: More options > Settings > Captions).

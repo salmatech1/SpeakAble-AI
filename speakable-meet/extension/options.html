@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SpeakAble AI</title>
+  <style>
+    body { font: 16px Arial, sans-serif; max-width: 680px; margin: 32px auto; color: #111827; padding: 0 16px; }
+    h1 { color: #0b3d91; margin-bottom: 4px; }
+    h2 { color: #0b3d91; font-size: 18px; margin-top: 28px; }
+    ol li { margin: 6px 0; }
+    fieldset { border: 1px solid #cbd5e1; border-radius: 10px; margin-top: 16px; padding: 10px 14px; }
+    legend { font-weight: 700; padding: 0 6px; }
+    label { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }
+    input[type=text] { width: 100%; font-size: 15px; padding: 7px; margin: 4px 0 0; }
+    .sub { margin-left: 26px; }
+    button { margin-top: 20px; font-size: 16px; padding: 10px 18px; background: #0b3d91; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+    .help { color: #4b5563; font-size: 14px; }
+    #saved { color: #166534; font-weight: 700; margin-left: 10px; }
+    details { margin-top: 24px; }
+    summary { cursor: pointer; font-weight: 700; color: #374151; }
+  </style>
+</head>
+<body>
+  <h1>SpeakAble AI for Google Meet</h1>
+  <p class="help">Only the Deaf person installs SpeakAble. The other participants use Google Meet normally. Nothing else needs to be installed.</p>
+
+  <h2>How to use it</h2>
+  <ol>
+    <li>Open <b>meet.google.com</b> and join or start a meeting. Turn on your camera.</li>
+    <li>The SpeakAble panel appears on the right of the meeting.</li>
+    <li><b>My signs → participants</b>: click <b>Start signing</b> and sign ASL letters in front of the camera, one at a time. Your message is written at the bottom of your video: the participants see it.</li>
+    <li><b>Participants → me</b>: click <b>Start listening</b>. SpeakAble turns on the Meet captions (CC) and the 3D hands sign what the participants say. The captions must be in English (Meet: More options › Settings › Captions).</li>
+  </ol>
+
+  <h2>Settings</h2>
+  <p class="help">The default settings are the recommended ones.</p>
+  <fieldset>
+    <legend>Letter recognition</legend>
+    <label><input type="radio" name="letterSource" value="builtin"> <span>Inside the extension (recommended, works offline)</span></label>
+    <label><input type="radio" name="letterSource" value="api"> <span>Online API (Salma's server on Colab, address below)</span></label>
+    <div class="sub">
+      <input type="text" id="apiUrl" placeholder="https://....ngrok-free.dev" spellcheck="false">
+      <input type="text" id="apiPath" spellcheck="false">
+    </div>
+    <label><input type="checkbox" id="mirrorLetters"> <span>Mirror the letter photos (keep checked)</span></label>
+  </fieldset>
+  <fieldset>
+    <legend>Participants' speech</legend>
+    <label><input type="radio" name="listenSource" value="captions"> <span>Google Meet captions (recommended, nothing to install)</span></label>
+    <label><input type="radio" name="listenSource" value="server"> <span>Advanced: SpeakAble local server (Python, folder "serveur"): speech recognition with Vosk and word signs. Click the toolbar icon to listen.</span></label>
+    <div class="sub"><input type="text" id="localUrl" spellcheck="false"></div>
+  </fieldset>
+  <details>
+    <summary>Demo without a camera</summary>
+    <label><input type="checkbox" id="simulation"> <span>SIMULATION: fake letters (C, A, L, L) instead of the camera</span></label>
+  </details>
+  <button id="save">Save</button><span id="saved"></span>
+  <script src="defaults.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

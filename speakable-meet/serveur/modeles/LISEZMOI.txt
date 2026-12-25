@@ -1,0 +1,7 @@
+Copie ici les fichiers produits par l'entrainement Kaggle (modeles.zip) :
+  mots.npz      modele de reconnaissance des signes de mots
+  avatar.json   mouvements de l'avatar pour chaque mot
+  lettres.json  formes de la main pour l'alphabet
+  rapport.txt   precision des algorithmes (pour la presentation)
+Les fichiers hand_landmarker.task et pose_landmarker_lite.task sont telecharges
+automatiquement par lancer-serveur.bat.
